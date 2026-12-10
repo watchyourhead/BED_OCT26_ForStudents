@@ -28,8 +28,8 @@ Both versions answer every request with the same status codes. Only the way the 
 Open a terminal in the folder where you keep your projects, then:
 
 ```bash
-git clone <the repo URL from your tutor>
-cd bookcat-api-students
+git clone https://github.com/watchyourhead/BED_OCT26_ForStudents.git
+cd BED_OCT26_ForStudents
 npm install
 ```
 
@@ -58,7 +58,7 @@ DB_PASSWORD=your_password
 DB_PORT=1433
 ```
 
-Rules for this file:
+Rules for the .env file:
 
 - One setting per line: `NAME=value`.
 - **No spaces** around the `=`.
@@ -115,8 +115,6 @@ git switch --detach s6-oal-end
 # Go back to the latest version (main is the same as s6-oal-end)
 git switch main
 ```
-
-(`git checkout s6-start` does the same job, if you know that command already.)
 
 After you switch, you will see the message **"detached HEAD"**. That is normal. It means you are looking at a saved snapshot, not at a branch. Your `.env` and `node_modules` stay as they are, so you can run `npm start` straight away.
 
