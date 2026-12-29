@@ -5,7 +5,7 @@ Commit this file with your code in **Source Control** (messages "S7 Part 1", "S7
 
 **Before you start a row:** your server runs in the VS Code terminal (`npm start`). Every request is a **POST** with **Body, raw, JSON** in Postman.
 Postman shows a `\` before quotes inside a message (`\"memberId\"`). That is normal.
-Run **s7-auth-setup.sql** in SSMS again if a check says "Member already has an account" when you did not expect it.
+Run **requests/s7-auth-setup.sql** in SSMS again if a check says "Member already has an account" when you did not expect it.
 
 The two test accounts (made by s7-auth-setup.sql):
 
