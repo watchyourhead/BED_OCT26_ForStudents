@@ -1,5 +1,5 @@
 -- =====================================================================
--- s7-auth-setup.sql   Session 7: Who Are You? (BED OCT26)
+-- s8-auth-setup.sql   Session 8: Who Are You? (BED OCT26)
 --
 -- Open this file in SSMS and click Execute.
 -- It is safe to run as many times as you like. Run it:

@@ -1,13 +1,13 @@
-# Session 7 checks: Who Are You?
+# Session 8 checks: Who Are You?
 
 Fill in the **What I saw** column as you go. Type what Postman **actually** showed, not what it should show.
-Commit this file with your code in **Source Control** (messages "S7 Part 1", "S7 Checkpoint 1", and so on). Stay on **main**.
+Commit this file with your code in **Source Control** (messages "S8 Part 1", "S8 Checkpoint 1", and so on). Stay on **main**.
 
 **Before you start a row:** your server runs in the VS Code terminal (`npm start`). Every request is a **POST** with **Body, raw, JSON** in Postman.
 Postman shows a `\` before quotes inside a message (`\"memberId\"`). That is normal.
-Run **requests/s7-auth-setup.sql** in SSMS again if a check says "Member already has an account" when you did not expect it.
+Run **requests/s8-auth-setup.sql** in SSMS again if a check says "Member already has an account" when you did not expect it.
 
-The two test accounts (made by s7-auth-setup.sql):
+The two test accounts (made by s8-auth-setup.sql):
 
 | Member ID | Password | Role |
 |---|---|---|
@@ -71,7 +71,7 @@ For each fix-it in the OAL Lab 12 sheet: name the bug, write the fixed line, and
 | **400** `"memberId" is required` when you did send it | Postman Body tab | Choose **raw** and **JSON**, not Text |
 | **400** `"password" must be a string` | Postman Body | Put the password in quotes: `"mypassword1"` |
 | **500** and terminal `Validation failed for parameter 'passwordHash'` | TODO 1 | You forgot `await` before `bcrypt.hash` |
-| SSMS shows `mypassword1` in PasswordHash | TODO 2 | You saved the password, not the hash. Give `createAccount` the variable `hash`. Then run s7-auth-setup.sql and register again |
+| SSMS shows `mypassword1` in PasswordHash | TODO 2 | You saved the password, not the hash. Give `createAccount` the variable `hash`. Then run s8-auth-setup.sql and register again |
 | Login always says 401, even with the right password | TODO 4, TODO 2 | Check the order: `bcrypt.compare(value.password, account.PasswordHash)`. Then check SSMS: is the column a hash? |
 | A wrong password gives 200 | TODO 4 | You forgot `await` before `bcrypt.compare` |
 | **500** and terminal `secretOrPrivateKey must have a value` | `.env` | Add `JWT_SECRET=...` to `.env`, save, then restart the server |

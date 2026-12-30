@@ -1,5 +1,5 @@
 // controllers/authController.js
-// Session 7: Who Are You? The Auth Controller.
+// Session 8: Who Are You? The Auth Controller.
 // You write TODO 1 to 5 in this file. Everything else is prepared.
 //
 //   TODO 1 and 2  (Checkpoint 1)  register: hash the password, save the account

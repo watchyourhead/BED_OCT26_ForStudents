@@ -1,12 +1,12 @@
 // models/accountModel.js
-// Session 7 (prepared for you): the MemberAccount Model.
+// Session 8 (prepared for you): the MemberAccount Model.
 // It only talks to the database: no req, no res, no status codes.
 // It reports a fact (a row or null) or throws, like every other Model.
 const sql = require('mssql');
 const dbConfig = require('../dbConfig');
 
 // ---------------------------------------------------------------------
-// The MemberAccount table (made by s7-auth-setup.sql):
+// The MemberAccount table (made by s8-auth-setup.sql):
 //   MemberID      smallint     the member this account belongs to
 //   PasswordHash  varchar(60)  the bcrypt hash. NEVER the password.
 //   Role          varchar(10)  'member' or 'staff'
