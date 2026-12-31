@@ -4,7 +4,7 @@ Fill in the **What I saw** column as you go. Type what Postman **actually** show
 Commit this file with your code in **Source Control** (messages "S8 Part 1", "S8 Checkpoint 1", and so on). Stay on **main**.
 
 **Before you start a row:** your server runs in the VS Code terminal (`npm start`). Every request is a **POST** with **Body, raw, JSON** in Postman.
-Postman shows a `\` before quotes inside a message (`\"memberId\"`). That is normal.
+Postman shows a `\` before quotes inside a message (`\"email\"`). That is normal.
 Run **requests/s8-auth-setup.sql** in SSMS again if a check says "Member already has an account" when you did not expect it.
 
 The two test accounts (made by s8-auth-setup.sql):
