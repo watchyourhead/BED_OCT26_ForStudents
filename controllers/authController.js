@@ -12,22 +12,25 @@ const Joi = require('joi');
 const bcrypt = require('bcryptjs');
 const accountModel = require('../models/accountModel');
 
-// What a good register or login body looks like:
+// What a good register body looks like:
 //   { "memberId": 3, "password": "mypassword1" }
 // The password must be 8 to 72 characters (bcrypt only reads the first 72).
 const registerSchema = Joi.object({
   memberId: Joi.number().integer().min(1).required(),
   password: Joi.string().min(8).max(72).required(),
 });
-// For login we do not check the length: a wrong password is just wrong (401).
+// What a good login body looks like:
+//   { "email": "JLaw@freemail.com.sg", "password": "mypassword1" }
+// Members log in with the email in the Member table.
+// For login we do not check the password length: a wrong password is just wrong (401).
 const loginSchema = Joi.object({
-  memberId: Joi.number().integer().min(1).required(),
+  email: Joi.string().email().max(50).required(),
   password: Joi.string().required(),
 });
 
 // One message for BOTH "no such account" and "wrong password".
 // If we said which one was wrong, a stranger could find out who has an account.
-const LOGIN_FAILED = 'Wrong member ID or password';
+const LOGIN_FAILED = 'Wrong email or password';
 
 // POST /register   body { memberId, password }
 // Order: shape (400) -> member exists (404) -> no account yet (409) -> save (201)
@@ -56,14 +59,14 @@ async function register(req, res) {
   }
 }
 
-// POST /login   body { memberId, password }
+// POST /login   body { email, password }
 // Order: shape (400) -> find the account (401) -> compare (401) -> answer (200)
 async function login(req, res) {
   const { error, value } = loginSchema.validate(req.body || {});
   if (error) return res.status(400).json({ error: error.details[0].message });
   try {
     // TODO 3 (Checkpoint 2): find the account.
-    //   Make a variable called account. Use accountModel.getAccount.
+    //   Make a variable called account. Use accountModel.getAccountByEmail.
     //   No account (null)? Answer 401 with LOGIN_FAILED.
     return res.status(501).json({ error: 'Not finished yet: write TODO 3 in controllers/authController.js' });
 

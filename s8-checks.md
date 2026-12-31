@@ -9,16 +9,18 @@ Run **requests/s8-auth-setup.sql** in SSMS again if a check says "Member already
 
 The two test accounts (made by s8-auth-setup.sql):
 
-| Member ID | Password | Role |
-|---|---|---|
-| 1 | reader2027 | member |
-| 2 | staff2027 | staff |
+| Member ID | Email (log in with this) | Password | Role |
+|---|---|---|---|
+| 1 | kimkim@freemail.com.sg | reader2027 | member |
+| 2 | meiling@freemail.com.sg | staff2027 | staff |
+
+Member 3 (Jeremy Law) has no account yet: you make one in Checkpoint 1. His email is JLaw@freemail.com.sg.
 
 ## Part 1
 
 | Row | Send this | You should see | What I saw |
 |---|---|---|---|
-| 0 | POST `/login` with body `{}` | **400** `"memberId" is required` | |
+| 0 | POST `/login` with body `{}` | **400** `"email" is required` | |
 
 ## Checkpoint 1: Register (TODO 1 and 2)
 
@@ -35,10 +37,10 @@ The two test accounts (made by s8-auth-setup.sql):
 
 | Row | Send this | You should see | What I saw |
 |---|---|---|---|
-| 7 | POST `/login` `{ "memberId": 3, "password": "mypassword1" }` | **200** `Logged in`, role `member` | |
-| 8 | POST `/login` `{ "memberId": 3, "password": "wrongpass" }` | **401** `Wrong member ID or password` | |
-| 9 | POST `/login` `{ "memberId": 99, "password": "mypassword1" }` | **401** `Wrong member ID or password` (the same message as row 8) | |
-| 10 | POST `/login` `{ "memberId": 2, "password": "staff2027" }` | **200** `Logged in`, role `staff` | |
+| 7 | POST `/login` `{ "email": "JLaw@freemail.com.sg", "password": "mypassword1" }` | **200** `Logged in`, member 3, role `member` | |
+| 8 | POST `/login` `{ "email": "JLaw@freemail.com.sg", "password": "wrongpass" }` | **401** `Wrong email or password` | |
+| 9 | POST `/login` `{ "email": "nobody@freemail.com.sg", "password": "mypassword1" }` | **401** `Wrong email or password` (the same message as row 8) | |
+| 10 | POST `/login` `{ "email": "meiling@freemail.com.sg", "password": "staff2027" }` | **200** `Logged in`, member 2, role `staff` | |
 
 ## OAL Lab 12: Passwords Done Right (Part A)
 
@@ -59,11 +61,11 @@ For each fix-it in the OAL Lab 12 sheet: name the bug, write the fixed line, and
 | Postman: `Error: connect ECONNREFUSED` | the terminal | The server is not running. Read the error in the terminal, fix it, run `npm start` |
 | Postman: `Cannot POST /login` (an HTML page, 404) | server `app.js` | Add the two route lines, save, restart the server |
 | **501** `Not finished yet: write TODO n ...` | `controllers/authController.js` | Write TODO n and delete its `return res.status(501)` line |
-| **400** `"memberId" is required` when you did send it | Postman Body tab | Choose **raw** and **JSON**, not Text |
+| **400** `"memberId" is required` or `"email" is required` when you did send it | Postman Body tab | Choose **raw** and **JSON**, not Text |
 | **400** `"password" must be a string` | Postman Body | Put the password in quotes: `"mypassword1"` |
 | **500** and terminal `Validation failed for parameter 'passwordHash'` | TODO 1 | You forgot `await` before `bcrypt.hash` |
 | SSMS shows `mypassword1` in PasswordHash | TODO 2 | You saved the password, not the hash. Give `createAccount` the variable `hash`. Then run s8-auth-setup.sql and register again |
-| Login always says 401, even with the right password | TODO 4, TODO 2 | Check the order: `bcrypt.compare(value.password, account.PasswordHash)`. Then check SSMS: is the column a hash? |
+| Login always says 401, even with the right password | TODO 4, TODO 2, the email | Check the order: `bcrypt.compare(value.password, account.PasswordHash)`. Then check SSMS: is the column a hash? |
 | A wrong password gives 200 | TODO 4 | You forgot `await` before `bcrypt.compare` |
 | Source Control asks for `user.name` and `user.email` | Part 1 sheet, Fix F | Set them once, then click Commit again |
 | Changed `.env` or a `.js` file but nothing changed | the terminal | Stop the server (Ctrl + C) and run `npm start` again |
