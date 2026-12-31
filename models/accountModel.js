@@ -11,6 +11,7 @@ const dbConfig = require('../dbConfig');
 //   PasswordHash  varchar(60)  the bcrypt hash. NEVER the password.
 //   Role          varchar(10)  'member' or 'staff'
 // One member has at most one account (MemberID is the primary key).
+// Members log in with EmailAddr, a column of the Member table.
 // ---------------------------------------------------------------------
 
 // Is there a member with this ID? Returns { MemberID, Name } or null.
@@ -28,7 +29,8 @@ async function getMember(memberId) {
   }
 }
 
-// The account of one member. Returns { MemberID, PasswordHash, Role } or null.
+// The account of one member (by MemberID), for register.
+// Returns { MemberID, PasswordHash, Role } or null.
 async function getAccount(memberId) {
   let connection;
   try {
@@ -37,6 +39,27 @@ async function getAccount(memberId) {
       .input('memberId', sql.SmallInt, memberId)
       .query(`SELECT MemberID, PasswordHash, Role FROM MemberAccount
               WHERE MemberID = @memberId`);
+    if (result.recordset.length === 0) return null;
+    return result.recordset[0];
+  } finally {
+    if (connection) await connection.close();
+  }
+}
+
+// The account of the member with this email, for login.
+// The email is in the Member table and the hash is in the MemberAccount table,
+// so the query JOINs the two tables on MemberID.
+// Returns { MemberID, PasswordHash, Role } or null.
+async function getAccountByEmail(email) {
+  let connection;
+  try {
+    connection = await sql.connect(dbConfig);
+    const result = await connection.request()
+      .input('email', sql.VarChar(50), email)
+      .query(`SELECT a.MemberID, a.PasswordHash, a.Role
+              FROM MemberAccount a
+              JOIN Member m ON m.MemberID = a.MemberID
+              WHERE m.EmailAddr = @email`);
     if (result.recordset.length === 0) return null;
     return result.recordset[0];
   } finally {
@@ -64,4 +87,4 @@ async function createAccount(memberId, passwordHash) {
   }
 }
 
-module.exports = { getMember, getAccount, createAccount };
+module.exports = { getMember, getAccount, getAccountByEmail, createAccount };

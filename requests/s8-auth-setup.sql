@@ -7,8 +7,6 @@
 --   * again when a check says "Member already has an account"
 --     and you did not expect it. It removes the accounts you made
 --     and puts back the two test accounts.
---
--- Keep this file OUTSIDE your project folder (for example in Downloads).
 -- =====================================================================
 
 USE NPBookstore;
@@ -32,17 +30,30 @@ BEGIN
 END
 GO
 
--- 2. Start again: remove every account.
+-- 2. Members log in with their email (EmailAddr in the Member table).
+--    Member 2 has no email in NPBookstore, so give it one.
+UPDATE dbo.Member SET EmailAddr = 'meiling@freemail.com.sg'
+WHERE MemberID = 2 AND EmailAddr IS NULL;
+GO
+
+-- 3. Two members must never share an email. Empty (NULL) emails are allowed.
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UQ_Member_EmailAddr')
+  CREATE UNIQUE INDEX UQ_Member_EmailAddr ON dbo.Member (EmailAddr)
+  WHERE EmailAddr IS NOT NULL;
+GO
+
+-- 4. Start again: remove every account.
 DELETE FROM MemberAccount;
 
--- 3. Two test accounts. The hashes were made with bcryptjs, cost 10.
---      Member 1 (Chan Kim Kim)  password: reader2027   role: member
---      Member 2 (Tan Mei Ling)  password: staff2027    role: staff
+-- 5. Two test accounts. The hashes were made with bcryptjs, cost 10.
+--      Member 1 (Chan Kim Kim)  kimkim@freemail.com.sg   password: reader2027   role: member
+--      Member 2 (Tan Mei Ling)  meiling@freemail.com.sg  password: staff2027    role: staff
 --    Member 2 is staff because the database team said so (this script).
 --    The API can never make a staff account.
 INSERT INTO MemberAccount (MemberID, PasswordHash, Role) VALUES
   (1, '$2b$10$Gr9c2zmldmmHstHJQzc8hOwLi.3fTEMbIHrmeY2wJYP.GKnO9dpru', 'member'),
   (2, '$2b$10$XBEyDHWK2PgbkPYmQfw.BurJPBd519t.0cHC2jWd//oFQ/QfeAHPW', 'staff');
 
--- 4. Look: two rows. The PasswordHash column starts with $2b$10$.
-SELECT MemberID, PasswordHash, Role FROM MemberAccount;
+-- 6. Look: two rows. The PasswordHash column starts with $2b$10$.
+SELECT a.MemberID, m.EmailAddr, a.PasswordHash, a.Role
+FROM MemberAccount a JOIN Member m ON m.MemberID = a.MemberID;
