@@ -1,18 +1,15 @@
 // controllers/authController.js
 // Session 8: Who Are You? The Auth Controller.
-// You write TODO 1 to 5 in this file. Everything else is prepared.
+// You write TODO 1 to 4 in this file. Everything else is prepared.
 //
 //   TODO 1 and 2  (Checkpoint 1)  register: hash the password, save the account
 //   TODO 3 and 4  (Checkpoint 2)  login: find the account, compare the password
-//   TODO 5        (Checkpoint 3)  login: give back a token
 //
 // Each TODO has a line that starts with "return res.status(501)".
 // Delete that line when you write the TODO.
 const Joi = require('joi');
 // bcryptjs turns a password into a hash, and checks a password against a hash.
 const bcrypt = require('bcryptjs');
-// jsonwebtoken makes the token (a JWT) that the member gets after logging in.
-const jwt = require('jsonwebtoken');
 const accountModel = require('../models/accountModel');
 
 // What a good register or login body looks like:
@@ -75,8 +72,7 @@ async function login(req, res) {
     //   No match (false)? Answer 401 with LOGIN_FAILED.
     return res.status(501).json({ error: 'Not finished yet: write TODO 4 in controllers/authController.js' });
 
-    // TODO 5 (Checkpoint 3): make a token and send it back.
-    //   Replace the next line (the 'Logged in' answer).
+    // Logged in. (In Session 9, this answer becomes a token.)
     res.status(200).json({ message: 'Logged in', memberId: account.MemberID, role: account.Role });
   } catch (err) {
     console.error(err);

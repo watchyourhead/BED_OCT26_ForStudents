@@ -40,15 +40,6 @@ The two test accounts (made by s8-auth-setup.sql):
 | 9 | POST `/login` `{ "memberId": 99, "password": "mypassword1" }` | **401** `Wrong member ID or password` (the same message as row 8) | |
 | 10 | POST `/login` `{ "memberId": 2, "password": "staff2027" }` | **200** `Logged in`, role `staff` | |
 
-## Checkpoint 3: The Token (TODO 5)
-
-| Row | Send this | You should see | What I saw |
-|---|---|---|---|
-| 11 | Send row 7 again | **200** `{ "token": "eyJ..." }` (a long text with two dots in it) | |
-| 12 | Paste the token into jwt.io | PAYLOAD shows `"sub": 3` and `"role": "member"` | |
-| 13 | Look at `iat` and `exp` in the PAYLOAD | `exp` is `iat` + 3600 (one hour later) | |
-| 14 | Log in as member 2 (row 10), paste that token into jwt.io | PAYLOAD shows `"sub": 2` and `"role": "staff"` | |
-
 ## OAL Lab 12: Passwords Done Right (Part A)
 
 For each fix-it in the OAL Lab 12 sheet: name the bug, write the fixed line, and say why in one sentence.
@@ -63,7 +54,7 @@ For each fix-it in the OAL Lab 12 sheet: name the bug, write the fixed line, and
 
 | You see | Where to look | What to do |
 |---|---|---|
-| Terminal: `Cannot find module 'bcryptjs'` or `'jsonwebtoken'` | the terminal | Stop the server (Ctrl + C), run `npm install bcryptjs jsonwebtoken`, then `npm start` |
+| Terminal: `Cannot find module 'bcryptjs'` | the terminal | Stop the server (Ctrl + C), run `npm install bcryptjs`, then `npm start` |
 | Terminal: `Cannot find module './controllers/authController'` | the `controllers` folder | `authController.js` must be inside `controllers`, next to `bookController.js` |
 | Postman: `Error: connect ECONNREFUSED` | the terminal | The server is not running. Read the error in the terminal, fix it, run `npm start` |
 | Postman: `Cannot POST /login` (an HTML page, 404) | server `app.js` | Add the two route lines, save, restart the server |
@@ -74,7 +65,6 @@ For each fix-it in the OAL Lab 12 sheet: name the bug, write the fixed line, and
 | SSMS shows `mypassword1` in PasswordHash | TODO 2 | You saved the password, not the hash. Give `createAccount` the variable `hash`. Then run s8-auth-setup.sql and register again |
 | Login always says 401, even with the right password | TODO 4, TODO 2 | Check the order: `bcrypt.compare(value.password, account.PasswordHash)`. Then check SSMS: is the column a hash? |
 | A wrong password gives 200 | TODO 4 | You forgot `await` before `bcrypt.compare` |
-| **500** and terminal `secretOrPrivateKey must have a value` | `.env` | Add `JWT_SECRET=...` to `.env`, save, then restart the server |
 | Source Control asks for `user.name` and `user.email` | Part 1 sheet, Fix F | Set them once, then click Commit again |
 | Changed `.env` or a `.js` file but nothing changed | the terminal | Stop the server (Ctrl + C) and run `npm start` again |
 
