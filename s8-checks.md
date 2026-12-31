@@ -9,7 +9,7 @@ Run **requests/s8-auth-setup.sql** in SSMS again if a check says "Member already
 
 The two test accounts (made by s8-auth-setup.sql):
 
-| Member ID | Email (log in with this) | Password | Role |
+| Member ID | Email (register and log in with this) | Password | Role |
 |---|---|---|---|
 | 1 | kimkim@freemail.com.sg | reader2027 | member |
 | 2 | meiling@freemail.com.sg | staff2027 | staff |
@@ -26,12 +26,12 @@ Member 3 (Jeremy Law) has no account yet: you make one in Checkpoint 1. His emai
 
 | Row | Send this | You should see | What I saw |
 |---|---|---|---|
-| 1 | POST `/register` `{ "memberId": 3, "password": "mypassword1" }` | **201** `{ "MemberID": 3, "Role": "member" }` | |
+| 1 | POST `/register` `{ "email": "JLaw@freemail.com.sg", "password": "mypassword1" }` | **201** `{ "MemberID": 3, "Role": "member" }` | |
 | 2 | In SSMS: `SELECT * FROM MemberAccount` | Member 3's PasswordHash starts with `$2b$10$`. You cannot see mypassword1 anywhere. | |
 | 3 | Send row 1 again | **409** `Member already has an account` | |
-| 4 | POST `/register` `{ "memberId": 99, "password": "mypassword1" }` | **404** `Member not found` | |
-| 5 | POST `/register` `{ "memberId": 4, "password": "abc" }` | **400** `"password" length must be at least 8 characters long` | |
-| 6 | POST `/register` `{ "memberId": 4, "password": "mypassword1", "role": "staff" }` | **400** `"role" is not allowed` | |
+| 4 | POST `/register` `{ "email": "nobody@freemail.com.sg", "password": "mypassword1" }` | **404** `Member not found` | |
+| 5 | POST `/register` `{ "email": "AhGek@freemail.com.sg", "password": "abc" }` | **400** `"password" length must be at least 8 characters long` | |
+| 6 | POST `/register` `{ "email": "AhGek@freemail.com.sg", "password": "mypassword1", "role": "staff" }` | **400** `"role" is not allowed` | |
 
 ## Checkpoint 2: Log In (TODO 3 and 4)
 
@@ -61,7 +61,7 @@ For each fix-it in the OAL Lab 12 sheet: name the bug, write the fixed line, and
 | Postman: `Error: connect ECONNREFUSED` | the terminal | The server is not running. Read the error in the terminal, fix it, run `npm start` |
 | Postman: `Cannot POST /login` (an HTML page, 404) | server `app.js` | Add the two route lines, save, restart the server |
 | **501** `Not finished yet: write TODO n ...` | `controllers/authController.js` | Write TODO n and delete its `return res.status(501)` line |
-| **400** `"memberId" is required` or `"email" is required` when you did send it | Postman Body tab | Choose **raw** and **JSON**, not Text |
+| **400** `"email" is required` when you did send it | Postman Body tab | Choose **raw** and **JSON**, not Text |
 | **400** `"password" must be a string` | Postman Body | Put the password in quotes: `"mypassword1"` |
 | **500** and terminal `Validation failed for parameter 'passwordHash'` | TODO 1 | You forgot `await` before `bcrypt.hash` |
 | SSMS shows `mypassword1` in PasswordHash | TODO 2 | You saved the password, not the hash. Give `createAccount` the variable `hash`. Then run s8-auth-setup.sql and register again |

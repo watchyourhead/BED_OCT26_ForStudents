@@ -11,17 +11,18 @@ const dbConfig = require('../dbConfig');
 //   PasswordHash  varchar(60)  the bcrypt hash. NEVER the password.
 //   Role          varchar(10)  'member' or 'staff'
 // One member has at most one account (MemberID is the primary key).
-// Members log in with EmailAddr, a column of the Member table.
+// Members register and log in with EmailAddr, a column of the Member table.
 // ---------------------------------------------------------------------
 
-// Is there a member with this ID? Returns { MemberID, Name } or null.
-async function getMember(memberId) {
+// Is there a member with this email (in the Member table)? For register.
+// Returns { MemberID, Name } or null.
+async function getMemberByEmail(email) {
   let connection;
   try {
     connection = await sql.connect(dbConfig);
     const result = await connection.request()
-      .input('memberId', sql.SmallInt, memberId)
-      .query('SELECT MemberID, Name FROM Member WHERE MemberID = @memberId');
+      .input('email', sql.VarChar(50), email)
+      .query('SELECT MemberID, Name FROM Member WHERE EmailAddr = @email');
     if (result.recordset.length === 0) return null;
     return result.recordset[0];
   } finally {
@@ -87,4 +88,4 @@ async function createAccount(memberId, passwordHash) {
   }
 }
 
-module.exports = { getMember, getAccount, getAccountByEmail, createAccount };
+module.exports = { getMemberByEmail, getAccount, getAccountByEmail, createAccount };

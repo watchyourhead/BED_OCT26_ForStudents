@@ -13,15 +13,15 @@ const bcrypt = require('bcryptjs');
 const accountModel = require('../models/accountModel');
 
 // What a good register body looks like:
-//   { "memberId": 3, "password": "mypassword1" }
+//   { "email": "JLaw@freemail.com.sg", "password": "mypassword1" }
+// Members register and log in with the email in the Member table.
 // The password must be 8 to 72 characters (bcrypt only reads the first 72).
 const registerSchema = Joi.object({
-  memberId: Joi.number().integer().min(1).required(),
+  email: Joi.string().email().max(50).required(),
   password: Joi.string().min(8).max(72).required(),
 });
 // What a good login body looks like:
 //   { "email": "JLaw@freemail.com.sg", "password": "mypassword1" }
-// Members log in with the email in the Member table.
 // For login we do not check the password length: a wrong password is just wrong (401).
 const loginSchema = Joi.object({
   email: Joi.string().email().max(50).required(),
@@ -32,16 +32,16 @@ const loginSchema = Joi.object({
 // If we said which one was wrong, a stranger could find out who has an account.
 const LOGIN_FAILED = 'Wrong email or password';
 
-// POST /register   body { memberId, password }
-// Order: shape (400) -> member exists (404) -> no account yet (409) -> save (201)
+// POST /register   body { email, password }
+// Order: shape (400) -> member with that email (404) -> no account yet (409) -> save (201)
 async function register(req, res) {
   // No JSON body? req.body is undefined. "|| {}" turns that into a 400.
   const { error, value } = registerSchema.validate(req.body || {});
   if (error) return res.status(400).json({ error: error.details[0].message });
   try {
-    const member = await accountModel.getMember(value.memberId);
+    const member = await accountModel.getMemberByEmail(value.email);
     if (member === null) return res.status(404).json({ error: 'Member not found' });
-    const existing = await accountModel.getAccount(value.memberId);
+    const existing = await accountModel.getAccount(member.MemberID);
     if (existing !== null) return res.status(409).json({ error: 'Member already has an account' });
 
     // TODO 1 (Checkpoint 1): hash the password.
@@ -50,7 +50,7 @@ async function register(req, res) {
     return res.status(501).json({ error: 'Not finished yet: write TODO 1 in controllers/authController.js' });
 
     // TODO 2 (Checkpoint 1): save the account, then answer 201.
-    //   Give accountModel.createAccount the member ID and the HASH.
+    //   Give accountModel.createAccount member.MemberID and the HASH.
     //   Send 201 with the account it gives back.
     return res.status(501).json({ error: 'Not finished yet: write TODO 2 in controllers/authController.js' });
   } catch (err) {
